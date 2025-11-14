@@ -1,0 +1,19 @@
+<svg width="400" height="300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e5e7eb;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#d1d5db;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#grad)"/>
+  <g transform="translate(200, 150)">
+    <!-- Camera icon -->
+    <path d="M -30 -20 L -20 -30 L 20 -30 L 30 -20 L 40 -20 L 40 30 L -40 30 L -40 -20 Z" 
+          fill="#9ca3af" stroke="#6b7280" stroke-width="2"/>
+    <circle cx="0" cy="5" r="15" fill="#6b7280" stroke="#4b5563" stroke-width="2"/>
+    <circle cx="0" cy="5" r="10" fill="#9ca3af"/>
+    <circle cx="25" cy="-15" r="3" fill="#6b7280"/>
+  </g>
+  <text x="200" y="220" font-family="Arial, sans-serif" font-size="14" 
+        fill="#6b7280" text-anchor="middle">图片加载失败</text>
+</svg>
