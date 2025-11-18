@@ -19,11 +19,12 @@
 ### 后端技术栈
 - **框架**: NestJS
 - **语言**: TypeScript
-- **ORM**: TypeORM (预留配置)
-- **数据库**: PostgreSQL (预留配置)
-- **文件存储**: 本地文件系统 (可扩展为OSS)
+- **ORM**: TypeORM
+- **数据库**: PostgreSQL (本地，端口5432)
+- **文件存储**: 阿里云OSS
 - **EXIF解析**: exifr
 - **图片处理**: sharp
+- **OSS SDK**: ali-oss
 
 ## 系统架构
 
@@ -45,8 +46,8 @@ graph TB
     end
     
     subgraph "数据层"
-        J[(PostgreSQL)]
-        K[文件存储]
+        J[(PostgreSQL - 本地)]
+        K[阿里云OSS]
     end
     
     A --> D
@@ -358,29 +359,51 @@ export class ExifService {
 
 #### 3. Storage Service
 
-**职责**: 处理文件存储和图片处理
+**职责**: 处理阿里云OSS文件存储和图片处理
 
 **核心方法**:
 ```typescript
 @Injectable()
 export class StorageService {
-  // 保存原图
-  async saveOriginal(file: Express.Multer.File): Promise<string>;
+  private ossClient: OSS;
   
-  // 生成缩略图
-  async generateThumbnail(originalPath: string, size: { width: number; height: number }): Promise<string>;
+  constructor() {
+    this.ossClient = new OSS({
+      region: process.env.OSS_REGION,
+      accessKeyId: process.env.OSS_ACCESS_KEY_ID,
+      accessKeySecret: process.env.OSS_ACCESS_KEY_SECRET,
+      bucket: process.env.OSS_BUCKET,
+    });
+  }
   
-  // 生成多种尺寸
-  async generateMultipleSizes(originalPath: string): Promise<{
+  // 上传原图到OSS
+  async uploadOriginal(file: Express.Multer.File): Promise<string>;
+  
+  // 生成并上传缩略图
+  async uploadThumbnail(buffer: Buffer, filename: string): Promise<string>;
+  
+  // 生成并上传多种尺寸
+  async uploadMultipleSizes(file: Express.Multer.File): Promise<{
+    original: string;
     thumbnail: string;
     medium: string;
     large: string;
   }>;
   
-  // 删除文件
-  async deleteFile(filePath: string): Promise<void>;
+  // 从OSS删除文件
+  async deleteFile(ossPath: string): Promise<void>;
+  
+  // 获取OSS文件的公网URL
+  getPublicUrl(ossPath: string): string;
 }
 ```
+
+**OSS存储结构**:
+- originals/: 原图
+- thumbnails/: 缩略图（400px宽）
+- medium/: 中等尺寸（1200px宽）
+- large/: 大图（2400px宽）
+- live-videos/: 实况视频
 
 **图片尺寸规格**:
 - Thumbnail: 400px宽（保持宽高比）
@@ -405,18 +428,18 @@ export class Photo {
   @Column({ type: 'text', nullable: true })
   description: string;
   
-  // 文件路径
+  // OSS文件路径
   @Column()
-  originalPath: string;
+  originalPath: string; // OSS路径: originals/xxx.jpg
   
   @Column()
-  thumbnailPath: string;
+  thumbnailPath: string; // OSS路径: thumbnails/xxx.jpg
   
   @Column({ nullable: true })
-  mediumPath: string;
+  mediumPath: string; // OSS路径: medium/xxx.jpg
   
   @Column({ nullable: true })
-  largePath: string;
+  largePath: string; // OSS路径: large/xxx.jpg
   
   // 实况图片
   @Column({ default: false })
@@ -726,7 +749,8 @@ description: "描述"
 ```
 Frontend: localhost:3000 (Next.js Dev Server)
 Backend: localhost:3001 (NestJS)
-Database: localhost:5432 (PostgreSQL)
+Database: localhost:5432 (PostgreSQL - 用户名: postgres, 密码: pg0106forgallery)
+Storage: 阿里云OSS (Region: oss-cn-shanghai, Bucket: blog-assets-only)
 ```
 
 ### 生产环境
@@ -735,7 +759,7 @@ Database: localhost:5432 (PostgreSQL)
 Frontend: Vercel / Nginx
 Backend: Docker + PM2
 Database: PostgreSQL (云数据库)
-Storage: OSS / S3
+Storage: 阿里云OSS (已配置)
 ```
 
 ## 扩展性考虑
@@ -753,8 +777,9 @@ Storage: OSS / S3
 
 ### 架构扩展点
 
-1. **存储**: 本地存储 → OSS/S3
+1. **存储**: 已使用阿里云OSS
 2. **缓存**: 内存 → Redis
 3. **搜索**: SQL → Elasticsearch
 4. **队列**: 同步 → 消息队列（Bull/RabbitMQ）
 5. **微服务**: 单体 → 微服务架构
+6. **CDN**: OSS自带CDN加速

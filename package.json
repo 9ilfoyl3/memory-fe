@@ -1,0 +1,27 @@
+{
+  "name": "memory",
+  "version": "1.0.0",
+  "description": "A modern photo gallery web application with waterfall layout, EXIF data display, and live photo support.",
+  "main": "index.js",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:debug": "playwright test --debug",
+    "test:e2e:report": "playwright show-report"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9ilfoyl3/memory-fe.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/9ilfoyl3/memory-fe/issues"
+  },
+  "homepage": "https://github.com/9ilfoyl3/memory-fe#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.56.1"
+  }
+}

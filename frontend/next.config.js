@@ -9,6 +9,11 @@ const nextConfig = {
         port: '3001',
         pathname: '/uploads/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'blog-assets-only.oss-cn-shanghai.aliyuncs.com',
+        pathname: '/**',
+      },
     ],
     // Image optimization settings
     formats: ['image/webp', 'image/avif'],

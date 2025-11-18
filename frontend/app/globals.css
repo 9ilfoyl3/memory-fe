@@ -2,6 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+/* View Transitions API styles */
+@view-transition {
+  navigation: auto;
+}
+
+/* Customize the transition for photo cards */
+::view-transition-old(photo-card),
+::view-transition-new(photo-card) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Customize the transition for photo viewer */
+::view-transition-old(photo-viewer),
+::view-transition-new(photo-viewer) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Smooth scale transition */
+::view-transition-old(root) {
+  animation: 0.4s cubic-bezier(0.4, 0, 0.2, 1) both fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 0.4s cubic-bezier(0.4, 0, 0.2, 1) both fade-in;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @layer base {
   :root {
     /* Base colors */

@@ -3,39 +3,95 @@ import * as exifr from 'exifr';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 
+/**
+ * EXIF data structure containing camera information, shooting settings, and metadata
+ */
 export interface ExifData {
+  /** Camera information including make, model, and lens */
   camera?: {
+    /** Camera manufacturer (e.g., "FUJIFILM", "Canon") */
     make?: string;
+    /** Camera model (e.g., "X-T5", "EOS R5") */
     model?: string;
+    /** Lens model (e.g., "XF50mmF1.4 R LM WR") */
     lens?: string;
   };
+  /** Shooting settings and parameters */
   settings?: {
+    /** Aperture value (f-number) */
     aperture?: number;
+    /** Shutter speed as a formatted string (e.g., "1/250") */
     shutterSpeed?: string;
+    /** ISO sensitivity value */
     iso?: number;
+    /** Focal length in millimeters */
     focalLength?: number;
   };
+  /** Photo metadata including date, location, and dimensions */
   metadata?: {
+    /** Date and time when the photo was taken */
     dateTaken?: Date;
+    /** GPS coordinates where the photo was taken */
     location?: {
+      /** Latitude */
       lat: number;
+      /** Longitude */
       lng: number;
     };
+    /** Image dimensions in pixels */
     dimensions?: {
+      /** Image width */
       width: number;
+      /** Image height */
       height: number;
     };
   };
 }
 
+/**
+ * Service for extracting and processing EXIF metadata from image files.
+ * Supports standard EXIF data extraction, Live Photo detection, and video extraction.
+ *
+ * @remarks
+ * This service uses the exifr library for EXIF parsing and supports various image formats
+ * including JPEG, PNG, HEIC, and HEIF. It can also detect and extract video components
+ * from Apple Live Photos.
+ *
+ * @example
+ * ```typescript
+ * const exifService = new ExifService();
+ * const exifData = await exifService.parseExif('/path/to/photo.jpg');
+ * console.log(exifData.camera.make); // "FUJIFILM"
+ *
+ * const isLive = await exifService.isLivePhoto('/path/to/photo.heic');
+ * if (isLive) {
+ *   await exifService.extractLiveVideo('/path/to/photo.heic', '/path/to/output.mov');
+ * }
+ * ```
+ */
 @Injectable()
 export class ExifService {
   private readonly logger = new Logger(ExifService.name);
 
   /**
-   * Parse EXIF data from an image file
-   * @param filePath Path to the image file
-   * @returns Parsed EXIF data
+   * Parses EXIF metadata from an image file.
+   *
+   * Extracts camera information (make, model, lens), shooting settings (aperture, shutter speed,
+   * ISO, focal length), and metadata (date taken, GPS location, dimensions).
+   *
+   * @param filePath - Absolute path to the image file
+   * @returns Promise resolving to parsed EXIF data, or empty object if parsing fails
+   *
+   * @example
+   * ```typescript
+   * const exifData = await exifService.parseExif('/uploads/photo.jpg');
+   * if (exifData.camera) {
+   *   console.log(`Camera: ${exifData.camera.make} ${exifData.camera.model}`);
+   * }
+   * if (exifData.settings) {
+   *   console.log(`Settings: f/${exifData.settings.aperture}, ${exifData.settings.shutterSpeed}, ISO ${exifData.settings.iso}`);
+   * }
+   * ```
    */
   async parseExif(filePath: string): Promise<ExifData> {
     try {
@@ -141,9 +197,20 @@ export class ExifService {
   }
 
   /**
-   * Format shutter speed as a fraction string
-   * @param exposureTime Exposure time in seconds
-   * @returns Formatted shutter speed (e.g., "1/250")
+   * Formats exposure time as a human-readable shutter speed string.
+   *
+   * Converts decimal exposure time values to fraction format for shutter speeds
+   * faster than 1 second, or appends 's' for longer exposures.
+   *
+   * @param exposureTime - Exposure time in seconds (e.g., 0.004 for 1/250s)
+   * @returns Formatted shutter speed string (e.g., "1/250" or "2s")
+   *
+   * @example
+   * ```typescript
+   * formatShutterSpeed(0.004);  // Returns "1/250"
+   * formatShutterSpeed(0.0167); // Returns "1/60"
+   * formatShutterSpeed(2);      // Returns "2s"
+   * ```
    */
   private formatShutterSpeed(exposureTime: number): string {
     if (exposureTime >= 1) {
@@ -155,10 +222,28 @@ export class ExifService {
   }
 
   /**
-   * Check if a file is a Live Photo
-   * Live Photos are typically HEIC/JPG files that contain embedded MOV data
-   * @param filePath Path to the image file
-   * @returns True if the file is a Live Photo
+   * Detects whether an image file is an Apple Live Photo.
+   *
+   * Live Photos are special image files (typically HEIC or JPEG) that contain embedded
+   * QuickTime MOV video data. This method checks for QuickTime signatures and Apple-specific
+   * metadata to determine if a file is a Live Photo.
+   *
+   * @param filePath - Absolute path to the image file
+   * @returns Promise resolving to true if the file is a Live Photo, false otherwise
+   *
+   * @remarks
+   * Detection is performed by:
+   * 1. Checking file extension (must be .heic, .heif, .jpg, or .jpeg)
+   * 2. Searching for QuickTime signatures ('ftyp', 'moov', 'mdat') in file buffer
+   * 3. Verifying presence of Apple Live Photo metadata (ContentIdentifier or MediaGroupUUID)
+   *
+   * @example
+   * ```typescript
+   * const isLive = await exifService.isLivePhoto('/uploads/photo.heic');
+   * if (isLive) {
+   *   console.log('This is a Live Photo with video component');
+   * }
+   * ```
    */
   async isLivePhoto(filePath: string): Promise<boolean> {
     try {
@@ -207,10 +292,34 @@ export class ExifService {
   }
 
   /**
-   * Extract the video component from a Live Photo
-   * @param filePath Path to the Live Photo file
-   * @param outputPath Path where the extracted video should be saved
-   * @returns Path to the extracted video file, or null if extraction failed
+   * Extracts the video component from an Apple Live Photo.
+   *
+   * Live Photos contain embedded QuickTime MOV video data within the image file.
+   * This method locates and extracts the video data to a separate MOV file.
+   *
+   * @param filePath - Absolute path to the Live Photo file
+   * @param outputPath - Absolute path where the extracted video should be saved
+   * @returns Promise resolving to the output path if successful, or null if extraction failed
+   *
+   * @remarks
+   * The extraction process:
+   * 1. Reads the entire Live Photo file into a buffer
+   * 2. Searches for the QuickTime 'ftyp' signature marking the start of MOV data
+   * 3. Extracts all data from that point to the end of the file
+   * 4. Writes the extracted MOV data to the output file
+   *
+   * The output directory is created automatically if it doesn't exist.
+   *
+   * @example
+   * ```typescript
+   * const videoPath = await exifService.extractLiveVideo(
+   *   '/uploads/originals/photo.heic',
+   *   '/uploads/live-videos/photo.mov'
+   * );
+   * if (videoPath) {
+   *   console.log(`Video extracted to: ${videoPath}`);
+   * }
+   * ```
    */
   async extractLiveVideo(
     filePath: string,
@@ -253,9 +362,17 @@ export class ExifService {
   }
 
   /**
-   * Find the start position of MOV data in a buffer
-   * @param buffer File buffer
-   * @returns Index of MOV data start, or -1 if not found
+   * Locates the start position of QuickTime MOV data within a file buffer.
+   *
+   * Searches for the 'ftyp' (file type box) signature which marks the beginning
+   * of QuickTime movie data in a Live Photo file.
+   *
+   * @param buffer - File buffer to search
+   * @returns Byte index of MOV data start (including size field), or -1 if not found
+   *
+   * @remarks
+   * The method searches for the 4-byte 'ftyp' signature and returns the position
+   * 4 bytes before it to include the QuickTime box size field.
    */
   private findMovieDataStart(buffer: Buffer): number {
     // Look for 'ftyp' signature which marks QuickTime file type box
@@ -275,5 +392,187 @@ export class ExifService {
     }
 
     return -1;
+  }
+
+  // ==================== Buffer-based methods for OSS compatibility ====================
+
+  /**
+   * Parses EXIF metadata from an image buffer (for OSS compatibility).
+   *
+   * @param buffer - Image file buffer
+   * @returns Promise resolving to parsed EXIF data
+   */
+  async parseExifFromBuffer(buffer: Buffer): Promise<ExifData> {
+    try {
+      // Parse EXIF data using exifr from buffer
+      const exifData = await exifr.parse(buffer, {
+        pick: [
+          // Camera information
+          'Make',
+          'Model',
+          'LensModel',
+          'LensMake',
+          // Settings
+          'FNumber',
+          'ApertureValue',
+          'ExposureTime',
+          'ISO',
+          'FocalLength',
+          // Metadata
+          'DateTimeOriginal',
+          'CreateDate',
+          'latitude',
+          'longitude',
+          'ImageWidth',
+          'ImageHeight',
+          'ExifImageWidth',
+          'ExifImageHeight',
+        ],
+      });
+
+      if (!exifData) {
+        this.logger.warn('No EXIF data found in buffer');
+        return {};
+      }
+
+      // Extract camera information
+      const camera: ExifData['camera'] = {};
+      if (exifData.Make) camera.make = exifData.Make;
+      if (exifData.Model) camera.model = exifData.Model;
+      if (exifData.LensModel) camera.lens = exifData.LensModel;
+
+      // Extract shooting settings
+      const settings: ExifData['settings'] = {};
+
+      // Aperture (f-number)
+      if (exifData.FNumber !== undefined) {
+        settings.aperture = exifData.FNumber;
+      } else if (exifData.ApertureValue !== undefined) {
+        settings.aperture = exifData.ApertureValue;
+      }
+
+      // Shutter speed
+      if (exifData.ExposureTime !== undefined) {
+        settings.shutterSpeed = this.formatShutterSpeed(exifData.ExposureTime);
+      }
+
+      // ISO
+      if (exifData.ISO !== undefined) {
+        settings.iso = exifData.ISO;
+      }
+
+      // Focal length
+      if (exifData.FocalLength !== undefined) {
+        settings.focalLength = exifData.FocalLength;
+      }
+
+      // Extract metadata
+      const metadata: ExifData['metadata'] = {};
+
+      // Date taken
+      if (exifData.DateTimeOriginal) {
+        metadata.dateTaken = new Date(exifData.DateTimeOriginal);
+      } else if (exifData.CreateDate) {
+        metadata.dateTaken = new Date(exifData.CreateDate);
+      }
+
+      // Location
+      if (exifData.latitude !== undefined && exifData.longitude !== undefined) {
+        metadata.location = {
+          lat: exifData.latitude,
+          lng: exifData.longitude,
+        };
+      }
+
+      // Dimensions
+      const width = exifData.ExifImageWidth || exifData.ImageWidth;
+      const height = exifData.ExifImageHeight || exifData.ImageHeight;
+      if (width && height) {
+        metadata.dimensions = { width, height };
+      }
+
+      return {
+        camera: Object.keys(camera).length > 0 ? camera : undefined,
+        settings: Object.keys(settings).length > 0 ? settings : undefined,
+        metadata: Object.keys(metadata).length > 0 ? metadata : undefined,
+      };
+    } catch (error) {
+      this.logger.error(
+        `Failed to parse EXIF data from buffer: ${error.message}`,
+        error.stack,
+      );
+      return {};
+    }
+  }
+
+  /**
+   * Detects whether an image buffer is an Apple Live Photo (for OSS compatibility).
+   *
+   * @param buffer - Image file buffer
+   * @returns Promise resolving to true if the buffer is a Live Photo
+   */
+  async isLivePhotoFromBuffer(buffer: Buffer): Promise<boolean> {
+    try {
+      // Check for QuickTime MOV signature in the buffer
+      const bufferStr = buffer.toString('binary');
+
+      // Check for QuickTime/MOV signatures
+      const hasQuickTimeSignature =
+        bufferStr.includes('ftypqt') || // QuickTime signature
+        bufferStr.includes('moov') || // Movie atom
+        bufferStr.includes('mdat'); // Media data atom
+
+      if (!hasQuickTimeSignature) {
+        return false;
+      }
+
+      // Parse EXIF to check for Apple-specific Live Photo metadata
+      const exifData = await exifr.parse(buffer, {
+        pick: ['ContentIdentifier', 'MediaGroupUUID'],
+      });
+
+      // Apple Live Photos have ContentIdentifier or MediaGroupUUID
+      const hasLivePhotoMetadata =
+        exifData?.ContentIdentifier !== undefined ||
+        exifData?.MediaGroupUUID !== undefined;
+
+      return hasLivePhotoMetadata;
+    } catch (error) {
+      this.logger.error(
+        `Failed to check Live Photo from buffer: ${error.message}`,
+        error.stack,
+      );
+      return false;
+    }
+  }
+
+  /**
+   * Extracts the video component from an Apple Live Photo buffer (for OSS compatibility).
+   *
+   * @param buffer - Live Photo file buffer
+   * @returns Promise resolving to the extracted video buffer, or null if extraction failed
+   */
+  async extractLiveVideoFromBuffer(buffer: Buffer): Promise<Buffer | null> {
+    try {
+      // Find the start of the MOV data
+      const ftypIndex = this.findMovieDataStart(buffer);
+
+      if (ftypIndex === -1) {
+        this.logger.warn('No MOV data found in Live Photo buffer');
+        return null;
+      }
+
+      // Extract the MOV data from the buffer
+      const movData = buffer.slice(ftypIndex);
+
+      this.logger.log('Successfully extracted Live Photo video from buffer');
+      return movData;
+    } catch (error) {
+      this.logger.error(
+        `Failed to extract Live Photo video from buffer: ${error.message}`,
+        error.stack,
+      );
+      return null;
+    }
   }
 }

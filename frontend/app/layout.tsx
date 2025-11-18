@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Noto_Sans_SC } from 'next/font/google';
 import './globals.css';
-import { AnimatePresenceProvider } from '@/components/providers/AnimatePresenceProvider';
 import { SWRProvider } from '@/components/providers/SWRProvider';
 import { Toaster } from '@/components/ui/toaster';
 
@@ -42,7 +41,7 @@ export default function RootLayout({
     <html lang="zh-CN" className={`${inter.variable} ${notoSansSC.variable}`}>
       <body className="font-sans antialiased">
         <SWRProvider>
-          <AnimatePresenceProvider>{children}</AnimatePresenceProvider>
+          {children}
         </SWRProvider>
         <Toaster />
       </body>

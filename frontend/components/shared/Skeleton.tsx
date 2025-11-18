@@ -71,30 +71,15 @@ export const Skeleton: React.FC<SkeletonProps> = ({
  * PhotoCardSkeleton Component
  * 
  * Specialized skeleton for photo cards in the waterfall grid.
- * Displays a placeholder with random aspect ratios to simulate real photos.
+ * Displays a placeholder with fixed aspect ratio to avoid hydration errors.
  */
-export const PhotoCardSkeleton: React.FC<{ className?: string }> = ({ className }) => {
-  // Generate random aspect ratio for more realistic skeleton
-  const aspectRatios = React.useMemo(
-    () => [
-      '3/4',   // Portrait
-      '4/3',   // Landscape
-      '1/1',   // Square
-      '16/9',  // Wide
-      '9/16',  // Tall
-    ],
-    []
-  );
-  
-  const randomAspectRatio = React.useMemo(
-    () => aspectRatios[Math.floor(Math.random() * aspectRatios.length)],
-    [aspectRatios]
-  );
-
+export const PhotoCardSkeleton: React.FC<{ className?: string; 'data-testid'?: string }> = ({ className, 'data-testid': dataTestId }) => {
+  // Use fixed aspect ratio to avoid SSR/client mismatch
+  // Using 4/3 as a common photo aspect ratio
   return (
     <div
-      className={cn('rounded-lg overflow-hidden', className)}
-      style={{ aspectRatio: randomAspectRatio }}
+      data-testid={dataTestId}
+      className={cn('rounded-lg overflow-hidden aspect-[4/3]', className)}
     >
       <Skeleton className="w-full h-full" />
     </div>

@@ -2,7 +2,10 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PhotosController } from './photos.controller';
 import { PhotosService } from './photos.service';
 import { PhotoQueryDto } from './dto/photo-query.dto';
-import { PhotoResponseDto, PaginatedResponseDto } from './dto/photo-response.dto';
+import {
+  PhotoResponseDto,
+  PaginatedResponseDto,
+} from './dto/photo-response.dto';
 
 describe('PhotosController', () => {
   let controller: PhotosController;
@@ -160,7 +163,11 @@ describe('PhotosController', () => {
 
       mockPhotosService.create.mockResolvedValue(mockResponse);
 
-      const result = await controller.upload(mockFile, 'Test Photo', 'Description');
+      const result = await controller.upload(
+        mockFile,
+        'Test Photo',
+        'Description',
+      );
 
       expect(result).toEqual(mockResponse);
       expect(mockPhotosService.create).toHaveBeenCalledWith(
@@ -171,9 +178,9 @@ describe('PhotosController', () => {
     });
 
     it('should throw error when no file uploaded', async () => {
-      await expect(
-        controller.upload(undefined, 'Title'),
-      ).rejects.toThrow('No file uploaded');
+      await expect(controller.upload(undefined, 'Title')).rejects.toThrow(
+        'No file uploaded',
+      );
     });
 
     it('should upload without title and description', async () => {
@@ -240,7 +247,9 @@ describe('PhotosController', () => {
     });
 
     it('should throw error when no files uploaded', async () => {
-      await expect(controller.uploadBatch([])).rejects.toThrow('No files uploaded');
+      await expect(controller.uploadBatch([])).rejects.toThrow(
+        'No files uploaded',
+      );
     });
 
     it('should throw error when files is undefined', async () => {

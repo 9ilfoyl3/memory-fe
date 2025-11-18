@@ -49,10 +49,10 @@ export function ThumbnailStrip({
   }
 
   return (
-    <div className="w-full bg-background border-t border-border">
+    <div data-testid="thumbnail-strip" className="w-full bg-black/30 backdrop-blur-md border-t border-white/10">
       <div
         ref={stripRef}
-        className="flex gap-2 p-4 overflow-x-auto scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent"
+        className="flex gap-2 p-4 overflow-x-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent"
         style={{
           scrollbarWidth: 'thin',
         }}
@@ -63,6 +63,7 @@ export function ThumbnailStrip({
           return (
             <button
               key={photo.id}
+              data-testid="thumbnail-item"
               ref={isSelected ? selectedRef : null}
               onClick={() => onPhotoChange(photo)}
               className={cn(

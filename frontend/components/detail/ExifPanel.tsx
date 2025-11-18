@@ -48,10 +48,11 @@ const formatLocation = (lat: number, lng: number): string => {
 };
 
 export const ExifPanel: React.FC<ExifPanelProps> = ({ exif, className = '' }) => {
-  // Handle empty state
-  if (!exif || (!exif.camera && !exif.settings && !exif.metadata)) {
+  // Always render the panel if exif object exists
+  // The backend now always returns exif with at least metadata
+  if (!exif) {
     return (
-      <div className={`w-full lg:w-80 xl:w-96 bg-background border-l ${className}`}>
+      <div data-testid="exif-panel" className={`w-full lg:w-80 xl:w-96 bg-background border-l ${className}`}>
         <div className="sticky top-0 h-screen overflow-y-auto p-6">
           <Card className="p-6">
             <div className="flex flex-col items-center justify-center text-center space-y-3">
@@ -81,7 +82,7 @@ export const ExifPanel: React.FC<ExifPanelProps> = ({ exif, className = '' }) =>
   }
 
   return (
-    <div className={`w-full lg:w-80 xl:w-96 bg-background border-l ${className}`}>
+    <div data-testid="exif-panel" className={`w-full lg:w-80 xl:w-96 bg-background border-l ${className}`}>
       <div className="sticky top-0 h-screen overflow-y-auto p-6">
         <div className="space-y-6">
           <h2 className="text-lg font-semibold">图片信息</h2>

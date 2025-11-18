@@ -22,3 +22,5 @@ export {
   UploadProgress,
   MultiUploadProgress,
 } from './UploadProgress';
+
+export { UploadProgressToast } from './UploadProgressToast';

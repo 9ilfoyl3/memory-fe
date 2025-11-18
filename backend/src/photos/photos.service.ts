@@ -11,6 +11,38 @@ import {
 import { ExifService } from '../exif/exif.service';
 import { StorageService } from '../storage/storage.service';
 
+/**
+ * Service for managing photo operations including upload, retrieval, and deletion.
+ *
+ * Orchestrates the photo management workflow by coordinating between EXIF parsing,
+ * file storage, and database operations. Handles the complete lifecycle of photos
+ * from upload to deletion.
+ *
+ * @remarks
+ * The service performs the following operations:
+ * - Photo upload with EXIF extraction and multiple size generation
+ * - Paginated photo listing with sorting options
+ * - Individual photo retrieval with full EXIF data
+ * - Photo deletion with cleanup of all associated files
+ * - Live Photo detection and video extraction
+ *
+ * @example
+ * ```typescript
+ * const photosService = new PhotosService(photoRepository, exifService, storageService);
+ *
+ * // Upload a photo
+ * const photo = await photosService.create(uploadedFile);
+ *
+ * // Get paginated photos
+ * const result = await photosService.findAll({ page: 1, limit: 20 });
+ *
+ * // Get photo details
+ * const photoDetail = await photosService.findOne(photo.id);
+ *
+ * // Delete photo
+ * await photosService.remove(photo.id);
+ * ```
+ */
 @Injectable()
 export class PhotosService {
   private readonly logger = new Logger(PhotosService.name);
@@ -23,9 +55,33 @@ export class PhotosService {
   ) {}
 
   /**
-   * 查询图片列表（分页）
-   * @param query 查询参数（分页、排序）
-   * @returns 分页响应数据
+   * Retrieves a paginated list of photos with optional sorting.
+   *
+   * Queries the database for photos with pagination support and returns them
+   * in a standardized response format with metadata about the total count and pages.
+   *
+   * @param query - Query parameters including page, limit, sortBy, and order
+   * @returns Promise resolving to paginated response with photo data and metadata
+   *
+   * @remarks
+   * Default values:
+   * - page: 1
+   * - limit: 20 (max: 100)
+   * - sortBy: 'createdAt'
+   * - order: 'DESC'
+   *
+   * @example
+   * ```typescript
+   * const result = await photosService.findAll({
+   *   page: 1,
+   *   limit: 20,
+   *   sortBy: 'dateTaken',
+   *   order: 'DESC'
+   * });
+   *
+   * console.log(`Total photos: ${result.meta.total}`);
+   * console.log(`Photos on this page: ${result.data.length}`);
+   * ```
    */
   async findAll(
     query: PhotoQueryDto,
@@ -54,9 +110,7 @@ export class PhotosService {
     );
 
     // 转换为响应DTO
-    const photoResponses = photos.map((photo) =>
-      PhotoResponseDto.fromEntity(photo, '/uploads/'),
-    );
+    const photoResponses = photos.map((photo) => this.toResponseDto(photo));
 
     return new PaginatedResponseDto(photoResponses, total, page, limit);
   }
@@ -79,7 +133,7 @@ export class PhotosService {
 
     this.logger.log(`Found photo: ${photo.title} (${photo.id})`);
 
-    return PhotoResponseDto.fromEntity(photo, '/uploads/');
+    return this.toResponseDto(photo);
   }
 
   /**
@@ -103,43 +157,55 @@ export class PhotosService {
       const baseFilename = `${timestamp}`;
       const filename = `${baseFilename}.${ext}`;
 
-      // 1. 保存原图
-      const originalPath = await this.storageService.saveOriginal(
+      // 1. 生成多种尺寸并上传（OSS或本地）
+      const sizes = await this.storageService.generateAndUploadMultipleSizes(
         file.buffer,
-        filename,
-      );
-
-      // 2. 生成多种尺寸
-      const sizes = await this.storageService.generateMultipleSizes(
-        originalPath,
         baseFilename,
       );
 
-      // 3. 解析EXIF数据
-      const exifData = await this.exifService.parseExif(originalPath);
+      const originalPath = sizes.original;
 
-      // 4. 检测是否为实况图片
-      const isLivePhoto = await this.exifService.isLivePhoto(originalPath);
+      // 2. 解析EXIF数据（从buffer，不需要文件路径）
+      const exifData = await this.exifService.parseExifFromBuffer(file.buffer);
+
+      // 3. 检测是否为实况图片（从buffer）
+      const isLivePhoto = await this.exifService.isLivePhotoFromBuffer(
+        file.buffer,
+      );
       let liveVideoPath: string | null = null;
 
       if (isLivePhoto) {
         this.logger.log(`Detected Live Photo: ${filename}`);
-        const videoOutputPath = `uploads/live-videos/${baseFilename}.mov`;
-        liveVideoPath = await this.exifService.extractLiveVideo(
-          originalPath,
-          videoOutputPath,
+        // Extract and upload live video
+        const videoBuffer = await this.exifService.extractLiveVideoFromBuffer(
+          file.buffer,
         );
+        if (videoBuffer) {
+          const videoFilename = `${baseFilename}.mov`;
+          liveVideoPath = await this.storageService.saveOriginalFile(
+            videoBuffer,
+            videoFilename,
+          );
+        }
       }
 
-      // 5. 获取图片尺寸信息
-      const metadata = await this.storageService.getFileStats(originalPath);
-      const dimensions =
-        exifData.metadata?.dimensions ||
-        (await this.getImageDimensions(originalPath));
+      // 4. 获取图片尺寸信息（从buffer）
+      const dimensions = await this.getImageDimensionsFromBuffer(file.buffer);
+      const fileSize = file.buffer.length;
 
       // 6. 构建Photo实体
+      // 解码文件名以正确处理中文字符
+      let decodedFilename = file.originalname;
+      try {
+        decodedFilename = Buffer.from(file.originalname, 'latin1').toString(
+          'utf8',
+        );
+      } catch {
+        this.logger.warn(`Failed to decode filename: ${file.originalname}`);
+      }
+
       const photo = this.photoRepository.create({
-        title: title || file.originalname,
+        title: title || decodedFilename,
         description: description || null,
         originalPath: originalPath.replace(/\\/g, '/'),
         thumbnailPath: sizes.thumbnail.replace(/\\/g, '/'),
@@ -163,8 +229,8 @@ export class PhotosService {
         // 图片元数据
         width: dimensions.width,
         height: dimensions.height,
-        fileSize: metadata.size,
-        mimeType: metadata.mimeType,
+        fileSize: fileSize,
+        mimeType: file.mimetype,
       });
 
       // 7. 保存到数据库
@@ -172,7 +238,7 @@ export class PhotosService {
 
       this.logger.log(`Photo created successfully: ${savedPhoto.id}`);
 
-      return PhotoResponseDto.fromEntity(savedPhoto, '/uploads/');
+      return this.toResponseDto(savedPhoto);
     } catch (error) {
       this.logger.error(
         `Failed to create photo: ${error.message}`,
@@ -231,20 +297,14 @@ export class PhotosService {
       // 2. 删除数据库记录
       await this.photoRepository.remove(photo);
 
-      // 3. 删除所有相关文件
-      const baseFilename = photo.originalPath.split('/').pop()?.split('.')[0];
-
-      if (baseFilename) {
-        await this.storageService.deleteAllSizes(
-          baseFilename,
-          photo.originalPath,
-        );
-      }
-
-      // 4. 删除实况视频（如果存在）
-      if (photo.liveVideoPath) {
-        await this.storageService.deleteFile(photo.liveVideoPath);
-      }
+      // 3. 删除所有相关文件（OSS或本地）
+      await this.storageService.deleteAllFiles({
+        original: photo.originalPath,
+        thumbnail: photo.thumbnailPath,
+        medium: photo.mediumPath,
+        large: photo.largePath,
+        liveVideo: photo.liveVideoPath,
+      });
 
       this.logger.log(`Photo deleted successfully: ${id}`);
     } catch (error) {
@@ -257,17 +317,34 @@ export class PhotosService {
   }
 
   /**
-   * 获取图片尺寸（使用sharp作为备用方案）
-   * @param filePath 图片文件路径
+   * 获取图片尺寸（从buffer）
+   * @param buffer 图片buffer
    * @returns 图片尺寸
    */
-  private async getImageDimensions(
-    filePath: string,
+  private async getImageDimensionsFromBuffer(
+    buffer: Buffer,
   ): Promise<{ width: number; height: number }> {
-    const metadata = await sharp(filePath).metadata();
+    const metadata = await sharp(buffer).metadata();
     return {
       width: metadata.width || 0,
       height: metadata.height || 0,
     };
+  }
+
+  /**
+   * 转换Photo实体为响应DTO，使用正确的URL生成方式
+   * @param photo Photo实体
+   * @returns PhotoResponseDto
+   */
+  private toResponseDto(photo: Photo): PhotoResponseDto {
+    const baseUrl = this.storageService.isUsingOSS() ? '' : '/uploads/';
+
+    if (this.storageService.isUsingOSS()) {
+      // 使用OSS公网URL
+      return PhotoResponseDto.fromEntityWithOSS(photo, this.storageService);
+    } else {
+      // 使用本地相对路径
+      return PhotoResponseDto.fromEntity(photo, baseUrl);
+    }
   }
 }

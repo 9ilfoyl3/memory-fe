@@ -32,14 +32,15 @@
 
 ### 需求 2: 图库信息展示
 
-**用户故事:** 作为访问者，我希望在首页左上角看到图库的基本介绍，以便了解这个网站的用途
+**用户故事:** 作为访问者，我希望在瀑布流中看到图库的基本介绍卡片，以便了解这个网站的用途
 
 #### 验收标准
 
-1. THE GalleryInfo SHALL 固定显示在首页左上角位置
+1. THE GalleryInfo SHALL 作为瀑布流中的第一个卡片显示
 2. THE GalleryInfo SHALL 包含图库名称、简短描述和图标
-3. THE GalleryInfo SHALL 采用半透明背景以保持视觉美观
-4. WHEN 用户滚动页面, THE GalleryInfo SHALL 保持可见（固定定位或跟随滚动）
+3. THE GalleryInfo SHALL 采用与其他卡片一致的样式设计
+4. THE WaterfallLayout SHALL 将GalleryInfo卡片作为第一个网格项渲染
+5. THE GalleryInfo SHALL 拥有一个上传图片的功能
 
 ### 需求 3: 图片详情页面
 
@@ -88,8 +89,9 @@
 1. THE BackendAPI SHALL 采用模块化架构（Controller-Service-Repository模式）
 2. THE BackendAPI SHALL 提供RESTful API接口用于图片的增删改查
 3. THE BackendAPI SHALL 实现分页查询接口支持瀑布流加载
-4. THE BackendAPI SHALL 提供图片上传接口并处理文件存储
+4. THE BackendAPI SHALL 提供图片上传接口并使用阿里云OSS存储文件
 5. THE BackendAPI SHALL 实现EXIF解析服务作为独立模块
+6. THE BackendAPI SHALL 连接本地PostgreSQL数据库（用户名postgres，密码pg0106forgallery，端口5432）
 
 ### 需求 7: 前端架构与UI设计
 
@@ -122,7 +124,8 @@
 #### 验收标准
 
 1. THE FrontendApp SHALL 使用图片懒加载技术
-2. THE BackendAPI SHALL 提供多种尺寸的图片（缩略图、中等尺寸、原图）
+2. THE BackendAPI SHALL 使用阿里云OSS存储并提供多种尺寸的图片（缩略图、中等尺寸、原图）
 3. THE FrontendApp SHALL 实现图片预加载策略
 4. THE BackendAPI SHALL 实现API响应缓存机制
 5. THE FrontendApp SHALL 使用Next.js的图片优化功能
+6. THE BackendAPI SHALL 利用OSS的CDN加速图片访问

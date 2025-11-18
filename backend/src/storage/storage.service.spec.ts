@@ -151,11 +151,15 @@ describe('StorageService', () => {
       error.code = 'ENOENT';
       (fs.unlink as jest.Mock).mockRejectedValue(error);
 
-      await expect(service.deleteFile('/path/to/file.jpg')).resolves.not.toThrow();
+      await expect(
+        service.deleteFile('/path/to/file.jpg'),
+      ).resolves.not.toThrow();
     });
 
     it('should throw error for other deletion errors', async () => {
-      (fs.unlink as jest.Mock).mockRejectedValue(new Error('Permission denied'));
+      (fs.unlink as jest.Mock).mockRejectedValue(
+        new Error('Permission denied'),
+      );
 
       await expect(service.deleteFile('/path/to/file.jpg')).rejects.toThrow(
         'Permission denied',

@@ -14,15 +14,20 @@ jest.mock('next/image', () => ({
 }));
 
 // Mock framer-motion
-jest.mock('framer-motion', () => ({
-  motion: {
-    div: React.forwardRef(({ children, onClick, layoutId, transition, ...props }: any, ref: any) => (
-      <div ref={ref} onClick={onClick} data-layout-id={layoutId} {...props}>
-        {children}
-      </div>
-    )),
-  },
-}));
+jest.mock('framer-motion', () => {
+  const MotionDiv = React.forwardRef(({ children, onClick, layoutId, transition, ...props }: any, ref: any) => (
+    <div ref={ref} onClick={onClick} data-layout-id={layoutId} {...props}>
+      {children}
+    </div>
+  ));
+  MotionDiv.displayName = 'MotionDiv';
+  
+  return {
+    motion: {
+      div: MotionDiv,
+    },
+  };
+});
 
 const mockPhoto: Photo = {
   id: '1',

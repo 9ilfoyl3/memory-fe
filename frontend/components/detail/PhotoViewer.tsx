@@ -73,15 +73,17 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
 
   return (
     <motion.div
+      data-testid="photo-viewer"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
-      className="fixed inset-0 z-50 bg-black"
+      className="absolute inset-0 bg-black"
     >
       {/* Close Button */}
       <div className="absolute top-4 right-4 z-10">
         <Button
+          data-testid="close-button"
           variant="ghost"
           size="icon"
           onClick={onClose}
@@ -122,6 +124,7 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
         <motion.div
           layoutId={`photo-${photo.id}`}
           className="relative w-full h-full flex items-center justify-center"
+          style={{ viewTransitionName: `photo-${photo.id}` } as React.CSSProperties}
           transition={{ duration: 0.4, ease: 'easeInOut' }}
         >
           {/* Conditionally render Live Photo Player or Static Image */}
@@ -144,14 +147,14 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
         </motion.div>
       </div>
 
-      {/* Photo Title Overlay */}
+      {/* Photo Title Overlay - positioned above thumbnail strip */}
       {photo.title && (
-        <div className="absolute bottom-4 left-4 right-4 z-10">
+        <div className="absolute bottom-32 left-4 right-4 z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="bg-black/50 text-white px-4 py-3 rounded-lg backdrop-blur-sm max-w-2xl"
+            className="bg-black/60 text-white px-4 py-3 rounded-lg backdrop-blur-md max-w-2xl"
           >
             <h2 className="text-lg font-semibold">{photo.title}</h2>
             {photo.description && (

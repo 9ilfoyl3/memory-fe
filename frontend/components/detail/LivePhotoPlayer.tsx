@@ -41,6 +41,7 @@ export const LivePhotoPlayer: React.FC<LivePhotoPlayerProps> = ({ photo, classNa
 
   return (
     <div 
+      data-testid="live-photo-player"
       className={`relative ${className}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -48,6 +49,7 @@ export const LivePhotoPlayer: React.FC<LivePhotoPlayerProps> = ({ photo, classNa
       {/* Video Element */}
       <video
         ref={videoRef}
+        data-testid="live-photo-video"
         src={photo.liveVideoUrl}
         className="w-full h-full object-contain"
         loop
@@ -64,6 +66,7 @@ export const LivePhotoPlayer: React.FC<LivePhotoPlayerProps> = ({ photo, classNa
         }`}
       >
         <button
+          data-testid="live-photo-play-button"
           onClick={handlePlayPause}
           className="bg-black/50 hover:bg-black/70 text-white rounded-full p-4 transition-all duration-200 hover:scale-110 backdrop-blur-sm"
           aria-label={isPlaying ? '暂停' : '播放'}

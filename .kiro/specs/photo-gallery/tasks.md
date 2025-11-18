@@ -1,532 +1,221 @@
 # 实施任务列表
 
-## 项目初始化
+## 说明
 
-- [x] 1. 创建项目基础结构
-  - 初始化前端Next.js项目（使用App Router、TypeScript、Tailwind CSS）
-  - 初始化后端NestJS项目（使用TypeScript）
-  - 配置ESLint和Prettier
-  - 创建基础目录结构
-  - _需求: 6.1, 7.1_
+本项目的核心功能已全部实现完成。以下任务为可选的增强功能和部署配置。
 
-- [x] 2. 安装和配置前端依赖包
-  - 安装shadcn/ui CLI并初始化
-  - 安装Framer Motion用于动画
-  - 安装Zustand用于状态管理
-  - 安装Axios用于API调用
-  - 配置shadcn/ui组件
-  - _需求: 7.2, 7.3, 7.4_
+## 数据库集成（可选）
 
-- [x] 3. 配置数据库连接
-
-
-  - 创建数据库配置文件（backend/src/config/database.config.ts）
-  - 在AppModule中配置TypeORM连接
-  - 创建.env.example文件说明环境变量
-  - _需求: 8.1_
-
-
-
-
-## 后端核心功能实现
-
-- [x] 4. 实现Photo实体和数据模型
+- [x] 1. 集成PostgreSQL数据库
 
 
 
 
 
-  - 创建backend/src/photos/entities/photo.entity.ts（包含所有EXIF和元数据字段）
-  - 创建backend/src/photos/dto/create-photo.dto.ts
-  - 创建backend/src/photos/dto/update-photo.dto.ts
-  - 创建backend/src/photos/dto/photo-query.dto.ts（分页和排序参数）
-  - 创建backend/src/photos/dto/photo-response.dto.ts（响应格式）
-  - _需求: 8.1, 8.2, 8.3, 8.4, 8.5_
+  - 在backend/src/app.module.ts中启用TypeORM配置
+  - 配置数据库连接参数（使用.env中的DATABASE_*变量）
+  - 运行数据库迁移创建photos表
+  - 更新PhotosService使用TypeORM Repository进行数据持久化
+  - 测试数据库CRUD操作
+  - _需求: 6.6, 8.1_
+  - _说明: 当前系统使用本地文件存储，此任务将数据持久化到PostgreSQL数据库_
 
-- [x] 5. 实现Storage Service（文件存储服务）
+## 云存储集成（可选）
 
-
-
-
-
-
-- [x] 5.1 创建Storage模块和服务基础结构
-
-  - 创建backend/src/storage/storage.module.ts
-  - 创建backend/src/storage/storage.service.ts
-  - 创建backend/src/config/storage.config.ts（配置上传目录路径）
-  - 创建uploads目录结构（originals、thumbnails、medium、large、live-videos）
-  - _需求: 9.2_
-
-
-
-- [x] 5.2 实现文件保存和缩略图生成功能
+- [x] 2. 集成阿里云OSS存储
 
 
 
 
 
-  - 实现saveOriginal方法保存原图
-  - 使用sharp实现generateThumbnail方法（400px宽）
-  - 实现generateMultipleSizes方法（生成400px、1200px、2400px三种尺寸）
-  - 实现deleteFile方法删除文件nn
-  - _需求: 9.2_
+  - 安装ali-oss依赖包
+  - 创建backend/src/config/oss.config.ts配置文件
+  - 在.env中添加OSS环境变量（OSS_REGION, OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET, OSS_BUCKET）
+  - 更新StorageService实现OSS上传和删除方法
+  - 替换本地文件存储为OSS存储
+  - 更新URL生成逻辑使用OSS公网地址
+  - 测试OSS文件上传、访问和删除
+  - _需求: 6.4, 9.2, 9.6_
+  - _说明: 当前系统使用本地文件系统存储，此任务将文件存储迁移到阿里云OSS_
 
-- [x] 6. 实现EXIF Service（EXIF解析服务）
+## 部署配置（可选）
 
-
-
-
-
-
-- [x] 6.1 创建EXIF模块和基础解析功能
-
-  - 创建backend/src/exif/exif.module.ts
-  - 创建backend/src/exif/exif.service.ts
-  - 实现parseExif方法使用exifr库解析EXIF数据
-  - 提取相机信息（make、model、lens）
-  - 提取拍摄参数（aperture、shutterSpeed、iso、focalLength）
-  - 提取元数据（dateTaken、location、dimensions）
-  - _需求: 4.1, 4.2, 4.3, 4.4_
-
-
-- [x] 6.2 实现实况图片检测和处理
-
-  - 实现isLivePhoto方法检测实况图片格式
-  - 实现extractLiveVideo方法提取实况视频
-  - 处理Apple Live Photo格式（HEIC/JPG + MOV）
-  - _需求: 5.1, 5.2_
-
-- [x] 7. 实现Photos Service（业务逻辑层）
-
-
-
-
-
-- [x] 7.1 创建Photos模块和Repository
-
-
-  - 创建backend/src/photos/photos.module.ts
-  - 创建backend/src/photos/photos.service.ts
-  - 配置TypeORM Repository注入
-  - 在AppModule中导入PhotosModule
+- [ ] 3. Docker容器化部署
+  - 创建backend/Dockerfile（Node.js镜像，多阶段构建）
+  - 创建frontend/Dockerfile（Node.js镜像，优化生产构建）
+  - 创建docker-compose.yml（包含前端、后端、PostgreSQL、Nginx）
+  - 配置Nginx反向代理和静态文件服务
+  - 配置环境变量和卷挂载
+  - 编写docker-compose启动和停止脚本
+  - 测试Docker环境下的完整应用运行
   - _需求: 6.1_
+  - _说明: 提供Docker容器化部署方案，简化生产环境部署_
 
-
-- [x] 7.2 实现图片查询功能
-
-
-
-  - 实现findAll方法（分页查询，支持sortBy和order参数）
-  - 实现findOne方法（根据ID查询单张图片）
-  - 构建分页响应格式（data、meta）
-  - _需求: 6.3_
-
-- [x] 7.3 实现图片上传和创建流程
-
-
-  - 实现create方法处理单张图片上传
-  - 集成StorageService保存文件和生成缩略图
-  - 集成ExifService解析EXIF数据
-  - 保存Photo实体到数据库
-  - 实现createBatch方法处理批量上传
-  - _需求: 6.4_
-
-- [x] 7.4 实现图片删除功能
-
-
-  - 实现remove方法删除图片
-  - 删除数据库记录
-  - 调用StorageService删除所有相关文件
-  - _需求: 6.4_
-
-- [x] 8. 实现Photos Controller（API端点）
-
-
-
-
-
-  - 创建backend/src/photos/photos.controller.ts
-  - 实现GET /api/photos端点（使用PhotoQueryDto验证参数）
-  - 实现GET /api/photos/:id端点
-  - 实现POST /api/photos/upload端点（使用FileInterceptor）
-  - 实现POST /api/photos/upload/batch端点（使用FilesInterceptor）
-  - 实现DELETE /api/photos/:id端点
-  - 添加ValidationPipe进行请求验证
-  - _需求: 6.2_
-
-- [x] 9. 实现全局错误处理和拦截器
-
-
-
-
-
-  - 创建backend/src/common/filters/http-exception.filter.ts
-  - 创建backend/src/common/interceptors/transform.interceptor.ts（统一响应格式）
-  - 在main.ts中注册全局过滤器和拦截器
-  - 添加基础日志记录
+- [ ] 4. 生产环境配置优化
+  - 配置生产环境的环境变量模板
+  - 设置CORS白名单（限制允许的前端域名）
+  - 配置文件上传大小限制和类型限制
+  - 启用Gzip压缩
+  - 配置日志级别和日志文件输出
+  - 设置健康检查端点
+  - 配置进程管理器（PM2）
   - _需求: 6.1_
-
-- [x] 10. 后端单元测试
-
-
-
-
-
-  - 编写backend/src/exif/exif.service.spec.ts
-  - 编写backend/src/storage/storage.service.spec.ts
-  - 编写backend/src/photos/photos.service.spec.ts
-  - 编写backend/src/photos/photos.controller.spec.ts
-  - _需求: 6.5_
-
-## 前端类型定义和工具
-
-- [x] 11. 创建TypeScript类型定义
-
-
-
-
-
-  - 创建frontend/types/photo.ts
-  - 定义Photo接口（包含所有字段）
-  - 定义ExifData接口（camera、settings、metadata）
-  - 定义PaginatedResponse接口
-  - 定义PhotoQueryParams接口
-  - _需求: 7.1_
-
-- [x] 12. 实现API客户端
-
-
-
-
-
-  - 创建frontend/lib/api/photos.ts
-  - 配置Axios实例（baseURL指向http://localhost:3001/api）
-  - 配置请求和响应拦截器
-  - 实现getPhotos方法（接收分页参数）
-  - 实现getPhotoById方法
-  - 实现uploadPhoto方法
-  - 实现deletePhoto方法
-  - 添加错误处理和类型安全
-  - _需求: 6.2_
-
-- [x] 13. 实现Zustand状态管理
-
-
-
-
-
-  - 创建frontend/lib/store/photoStore.ts
-  - 定义PhotoStore接口
-  - 实现photos数组状态
-  - 实现分页状态（currentPage、hasMore）
-  - 实现transitionSource状态（用于动画）
-  - 实现setPhotos、addPhotos、setTransitionSource actions
-  - _需求: 7.1_
-
-- [x] 14. 实现自定义Hooks
-
-
-
-
-
-  - 创建frontend/lib/hooks/useInfiniteScroll.ts（监听滚动事件，返回isBottom状态）
-  - 创建frontend/lib/hooks/usePhotoTransition.ts（管理layoutId和过渡状态）
-  - _需求: 1.3_
-
-## 前端UI组件实现
-
-- [x] 15. 配置shadcn/ui基础组件
-
-
-
-
-
-  - 使用shadcn/ui CLI添加Button组件
-  - 添加Card组件
-  - 添加Dialog组件
-  - 自定义tailwind.config.ts主题（颜色、圆角、阴影）
-  - _需求: 7.2_
-
-- [x] 16. 实现GalleryInfo组件（图库信息）
-
-
-
-
-
-  - 创建frontend/components/gallery/GalleryInfo.tsx
-  - 使用Card组件创建左上角固定定位的信息卡片
-  - 添加图库名称、描述文本
-  - 实现半透明背景效果（backdrop-blur）
-  - 添加响应式样式（移动端全宽，桌面端固定宽度）
-  - _需求: 2.1, 2.2, 2.3, 2.4_
-
-- [x] 17. 实现PhotoCard组件（图片卡片）
-
-
-
-
-
-  - 创建frontend/components/gallery/PhotoCard.tsx
-  - 使用next/image展示缩略图（配置loader和sizes）
-  - 使用aspect-ratio保持图片原始宽高比
-  - 实现Hover效果（显示标题覆盖层）
-  - 添加实况图片标识图标（条件渲染）
-  - 绑定onClick事件并传递元素引用
-  - 添加Framer Motion的layoutId用于过渡动画
-  - _需求: 1.4, 5.5_
-
-- [x] 18. 实现WaterfallGrid组件（瀑布流布局）
-
-
-
-
-
-  - 创建frontend/components/gallery/WaterfallGrid.tsx
-  - 使用CSS Grid实现瀑布流布局（grid-template-columns: repeat(auto-fill, minmax(...))）
-  - 实现响应式列数（使用Tailwind断点：sm、md、lg、xl）
-  - 集成useInfiniteScroll Hook监听滚动
-  - 渲染PhotoCard组件列表
-  - 添加加载状态显示（骨架屏或加载指示器）
-  - 处理空状态（无图片时的显示）
-  - _需求: 1.1, 1.2, 1.3, 1.5_
-
-- [x] 19. 实现ExifPanel组件（EXIF信息面板）
-
-
-
-
-
-  - 创建frontend/components/detail/ExifPanel.tsx
-  - 创建右侧固定面板布局（fixed或sticky定位）
-  - 分组展示EXIF信息（相机信息、拍摄参数、元数据）
-  - 实现独立滚动区域（overflow-y-auto）
-  - 处理空状态（无EXIF信息时显示提示）
-  - 添加图标和优雅的样式
-  - 格式化数据显示（光圈f/值、快门速度、日期格式化）
-  - _需求: 4.2, 4.3, 4.4, 4.5_
-
-- [x] 20. 实现ThumbnailStrip组件（缩略图条）
-
-
-
-
-
-  - 创建frontend/components/detail/ThumbnailStrip.tsx
-  - 创建横向滚动容器（flex + overflow-x-auto）
-  - 渲染缩略图列表
-  - 实现点击切换图片功能（调用onPhotoChange回调）
-  - 高亮当前选中的缩略图（使用border或背景色）
-  - 添加平滑滚动效果
-  - _需求: 3.3_
-
-- [x] 21. 实现LivePhotoPlayer组件（实况图片播放器）
-
-
-
-
-
-  - 创建frontend/components/detail/LivePhotoPlayer.tsx
-  - 检测isLivePhoto属性并条件渲染
-  - 使用video元素播放实况视频
-  - 实现播放/暂停按钮
-  - 实现循环播放（loop属性）
-  - 添加播放状态管理
-  - 添加播放控制UI
-  - _需求: 5.2, 5.3, 5.4_
-
-- [x] 22. 实现PhotoViewer组件（图片查看器）
-
-
-
-
-
-  - 创建frontend/components/detail/PhotoViewer.tsx
-  - 使用next/image展示高清大图（largeUrl）
-  - 集成LivePhotoPlayer组件（条件渲染）
-  - 实现键盘事件监听（ArrowLeft、ArrowRight、Escape）
-  - 添加关闭按钮（调用onClose回调）
-  - 添加左右导航按钮（调用onNavigate回调）
-  - 添加Framer Motion动画效果
-  - _需求: 3.2, 3.7_
-
-## 页面实现
-
-- [x] 23. 实现首页（瀑布流页面）
-
-
-
-
-
-  - 更新frontend/app/page.tsx
-  - 使用photoStore获取和管理图片状态
-  - 调用getPhotos API获取初始数据
-  - 集成WaterfallGrid组件
-  - 集成GalleryInfo组件
-  - 实现handlePhotoClick处理点击事件（保存过渡源位置，跳转到详情页）
-  - 实现handleLoadMore处理无限滚动加载
-  - _需求: 1.1, 2.1_
-
-- [x] 24. 实现详情页
-
-
-
-
-
-
-- [x] 24.1 创建详情页路由和布局
-
-  - 创建frontend/app/photos/[id]/page.tsx
-  - 实现三栏布局（中央图片、右侧EXIF面板、底部缩略图条）
-  - 使用useParams获取图片ID
-  - 调用getPhotoById API获取图片详情
-  - 调用getPhotos API获取所有图片用于缩略图导航
-  - _需求: 3.2, 3.3, 3.4_
-
-- [x] 24.2 集成详情页组件
-
-
-  - 集成PhotoViewer组件展示大图
-  - 集成ExifPanel组件展示EXIF信息
-  - 集成ThumbnailStrip组件展示缩略图
-  - 实现handleClose返回首页
-  - 实现handleNavigate切换图片（更新URL参数）
-  - 实现handleThumbnailClick切换图片
-  - _需求: 3.7_
-
-- [x] 25. 实现页面过渡动画
-
-
-
-
-
-  - 在PhotoCard中添加motion.div包裹，设置layoutId={`photo-${photo.id}`}
-  - 在PhotoViewer中添加motion.div包裹，使用相同的layoutId
-  - 更新frontend/app/layout.tsx包裹AnimatePresence
-  - 配置AnimatePresence的mode="wait"
-  - 设置过渡动画参数（duration: 0.4s, ease: "easeInOut"）
-  - 实现initial、animate、exit状态
-  - _需求: 3.5, 3.6_
-
-
-
-- [x] 26. 优化根布局和全局样式
-
-
-
-  - 更新frontend/app/layout.tsx添加AnimatePresence
-  - 配置全局字体（可选：使用next/font）
-  - 更新frontend/app/globals.css添加自定义样式
-  - 确保响应式设计在所有设备上正常工作
-  - _需求: 7.1_
-
-## 性能优化
-
-- [x] 27. 实现图片懒加载和预加载
-
-
-
-
-
-  - 配置next/image的loading="lazy"属性
-  - 配置priority属性用于首屏图片
-  - 实现预加载相邻图片逻辑（使用Link prefetch或Image priority）
-  - 添加placeholder="blur"和blurDataURL
-  - _需求: 9.1, 9.3_
-
-- [x] 28. 实现API响应缓存
-
-
-
-
-
-  - 配置Axios缓存拦截器
-  - 或安装并集成SWR/React Query
-  - 配置缓存策略（stale-while-revalidate）
+  - _说明: 优化生产环境配置，提高安全性和稳定性_
+
+- [ ] 5. CI/CD流水线配置
+  - 创建.github/workflows/ci.yml（GitHub Actions配置）
+  - 配置自动化测试（单元测试、E2E测试）
+  - 配置代码质量检查（ESLint、TypeScript类型检查）
+  - 配置自动化构建和部署
+  - 设置环境变量和密钥管理
+  - 配置部署到云服务器或容器平台
+  - _需求: 6.1_
+  - _说明: 建立自动化CI/CD流程，提高开发效率_
+
+## 核心功能增强
+
+- [x] 6. 实现图库信息展示卡片
+
+
+
+
+  - [x] 6.1 创建GalleryInfo组件基础结构
+
+
+    - 在frontend/components/gallery/GalleryInfo.tsx中创建组件
+    - 实现卡片布局（图库名称、描述、图标）
+    - 使用与PhotoCard一致的样式设计
+    - 确保响应式布局适配
+    - _需求: 2.1, 2.2, 2.3_
+  - [x] 6.2 集成上传功能到GalleryInfo卡片
+
+
+    - 添加上传按钮UI（图标+文字）
+    - 实现文件选择对话框触发
+    - 添加拖拽上传支持
+    - 显示上传进度指示器
+    - 处理上传成功/失败状态
+    - _需求: 2.5_
+  - [x] 6.3 更新WaterfallGrid布局逻辑
+
+
+    - 修改WaterfallGrid组件将GalleryInfo作为第一个网格项
+    - 确保GalleryInfo卡片在瀑布流中正确定位
+    - 处理GalleryInfo卡片的响应式尺寸
+    - 测试不同屏幕尺寸下的布局效果
+    - _需求: 2.1, 2.4_
+  - [x] 6.4 实现上传API集成
+
+
+    - 在frontend/lib/api/photos.ts中添加上传方法
+    - 实现FormData构建和文件上传
+    - 处理上传响应和错误
+    - 集成SWR缓存更新逻辑
+    - 上传成功后刷新图片列表
+    - _需求: 2.5_
+  - [x] 6.5 添加上传状态管理
+
+
+    - 使用Zustand store管理上传状态
+    - 实现上传队列管理（支持多文件上传）
+    - 显示全局上传进度提示
+    - 处理上传取消功能
+    - 实现上传失败重试机制
+    - _需求: 2.5_
+
+## 功能增强（可选）
+
+- [ ] 7. 用户认证和授权
+  - 实现用户注册和登录功能
+  - 集成JWT认证机制
+  - 添加用户权限管理（上传、删除权限）
+  - 实现受保护的API端点
+  - 添加前端登录页面和认证状态管理
+  - _需求: 扩展功能_
+  - _说明: 添加用户系统，支持多用户使用_
+
+- [ ] 7. 图片编辑功能
+  - 实现图片裁剪功能
+  - 添加图片旋转和翻转
+  - 支持滤镜效果
+  - 实现图片标注和文字添加
+  - 保存编辑后的图片
+  - _需求: 扩展功能_
+  - _说明: 提供基础的图片编辑能力_
+
+- [ ] 8. 相册和标签管理
+  - 创建相册功能（分类管理图片）
+  - 实现标签系统（为图片添加标签）
+  - 支持按相册和标签筛选图片
+  - 实现相册封面设置
+  - 添加相册分享功能
+  - _需求: 扩展功能_
+  - _说明: 增强图片组织和管理能力_
+
+- [ ] 9. 搜索和筛选功能
+  - 实现全文搜索（标题、描述）
+  - 支持按日期范围筛选
+  - 支持按相机型号筛选
+  - 支持按拍摄参数筛选（光圈、ISO等）
+  - 支持按地理位置筛选
+  - 实现高级搜索界面
+  - _需求: 扩展功能_
+  - _说明: 提供强大的搜索和筛选能力_
+
+- [ ] 10. 社交功能
+  - 实现图片点赞功能
+  - 添加评论系统
+  - 支持图片分享（生成分享链接）
+  - 实现用户关注功能
+  - 添加活动动态流
+  - _需求: 扩展功能_
+  - _说明: 增加社交互动功能_
+
+## 性能优化（可选）
+
+- [ ] 12. Redis缓存集成
+  - 安装和配置Redis
+  - 实现热门图片数据缓存
+  - 缓存EXIF数据
+  - 实现缓存失效策略
+  - 添加缓存预热机制
   - _需求: 9.4_
+  - _说明: 使用Redis提升数据访问性能_
 
-- [x] 29. 实现代码分割和优化
+- [ ] 13. CDN集成
+  - 配置CDN服务（阿里云CDN或其他）
+  - 将静态资源迁移到CDN
+  - 配置图片CDN加速
+  - 实现CDN缓存刷新
+  - 优化CDN配置（缓存策略、压缩等）
+  - _需求: 9.6_
+  - _说明: 使用CDN加速静态资源和图片访问_
 
+- [ ] 14. 图片懒加载优化
+  - 实现虚拟滚动（react-window）
+  - 优化图片预加载策略
+  - 实现渐进式图片加载
+  - 添加低质量图片占位符（LQIP）
+  - 优化首屏加载性能
+  - _需求: 9.1, 9.3_
+  - _说明: 进一步优化图片加载性能_
 
+## 监控和分析（可选）
 
-  - 使用dynamic()动态导入详情页组件
-  - 配置next.config.js优化打包
-  - 使用webpack-bundle-analyzer分析bundle大小
-  - 优化第三方库导入
-  - _需求: 9.5_
+- [ ] 15. 应用监控
+  - 集成应用性能监控（APM）工具
+  - 配置错误追踪（Sentry或类似工具）
+  - 实现日志聚合和分析
+  - 添加性能指标收集
+  - 配置告警机制
+  - _需求: 扩展功能_
+  - _说明: 建立应用监控体系，及时发现和解决问题_
 
-## 错误处理和用户体验
-
-
-- [x] 30. 实现前端错误处理
-
-
-
-
-  - 在API客户端添加网络错误重试机制（axios-retry）
-  - 在next/image中配置onError处理图片加载失败
-  - 创建frontend/public/placeholder.svg占位图
-  - 添加shadcn/ui Toast组件用于错误提示
-  - 创建frontend/app/not-found.tsx自定义404页面
-  - _需求: 6.1_
-
-
-- [x] 31. 添加加载状态和反馈
-
-
-
-
-
-
-  - 创建frontend/components/shared/Skeleton.tsx骨架屏组件
-  - 在WaterfallGrid中使用骨架屏显示加载状态
-  - 添加加载指示器（Spinner组件）
-  - 在上传功能中添加进度提示（可选）
-  - _需求: 1.5_
-
-## 测试和文档
-
-
-
-- [x] 32. 前端单元测试
-
-
-
-
-
-  - 安装@testing-library/react和@testing-library/jest-dom
-  - 编写frontend/components/gallery/WaterfallGrid.test.tsx
-  - 编写frontend/components/gallery/PhotoCard.test.tsx
-  - 编写frontend/components/detail/ExifPanel.test.tsx
-  - 编写frontend/lib/hooks/useInfiniteScroll.test.ts
-  - _需求: 7.1_
-
-- [ ] 33. E2E测试
-
-
-  - 安装Playwright
-  - 编写tests/e2e/gallery.spec.ts（测试首页瀑布流加载）
-  - 编写tests/e2e/photo-detail.spec.ts（测试图片详情页展示）
-  - 编写tests/e2e/transitions.spec.ts（测试页面过渡动画）
-  - 编写tests/e2e/live-photo.spec.ts（测试实况图片播放）
-  - _需求: 6.5_
-
-
-- [ ] 34. 创建项目文档
-
-  - 更新根目录README.md（项目介绍、技术栈、功能特性）
-  - 更新frontend/README.md（安装步骤、运行命令、环境变量）
-  - 更新backend/README.md（安装步骤、运行命令、API端点列表）
-  - 创建docs/API.md（详细API文档）
-  - 在关键代码中添加JSDoc注释
-  - _需求: 6.1_
-
-## 部署准备
-
-- [ ] 35. 配置环境变量和部署脚本
-  - 更新frontend/.env.example（NEXT_PUBLIC_API_URL等）
-  - 更新backend/.env.example（DATABASE_URL、PORT、UPLOAD_DIR等）
-  - 创建docker-compose.yml（可选，包含前端、后端、数据库）
-  - 创建Dockerfile用于前端和后端（可选）
-  - 编写deploy.sh部署脚本（可选）
-  - _需求: 6.1_
+- [ ] 16. 用户行为分析
+  - 集成Google Analytics或其他分析工具
+  - 追踪用户行为事件
+  - 分析用户访问路径
+  - 生成使用报告
+  - 优化用户体验
+  - _需求: 扩展功能_
+  - _说明: 了解用户使用习惯，指导产品优化_

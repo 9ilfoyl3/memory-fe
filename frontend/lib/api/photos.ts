@@ -151,6 +151,16 @@ apiClient.interceptors.response.use(
 );
 
 /**
+ * Backend response wrapper from TransformInterceptor
+ */
+interface BackendResponse<T> {
+  data: T;
+  statusCode: number;
+  timestamp: string;
+  path: string;
+}
+
+/**
  * Photo API methods
  */
 export const photosApi = {
@@ -159,21 +169,24 @@ export const photosApi = {
    * @param params - Query parameters for pagination and sorting
    * @returns Paginated response with photos
    */
-  async getPhotos(params?: PhotoQueryParams): Promise<PaginatedResponse<Photo>> {
+  async getPhotos(params?: PhotoQueryParams & { forceRefresh?: boolean }): Promise<PaginatedResponse<Photo>> {
     try {
-      const response = await apiClient.get<PaginatedResponse<Photo>>('/photos', {
+      const response = await apiClient.get<BackendResponse<PaginatedResponse<Photo>>>('/photos', {
         params: {
           page: params?.page || 1,
           limit: params?.limit || 20,
           sortBy: params?.sortBy || 'createdAt',
           order: params?.order || 'DESC',
+          // Add timestamp to bypass cache if forceRefresh is true
+          ...(params?.forceRefresh && { _t: Date.now() }),
         },
-        cache: {
+        cache: params?.forceRefresh ? false : {
           ttl: 5 * 60 * 1000, // Cache for 5 minutes
           interpretHeader: false,
         },
       });
-      return response.data;
+      // Extract the actual data from the backend response wrapper
+      return response.data.data;
     } catch (error) {
       console.error('Failed to fetch photos:', error);
       throw error;
@@ -187,13 +200,14 @@ export const photosApi = {
    */
   async getPhotoById(id: string): Promise<Photo> {
     try {
-      const response = await apiClient.get<Photo>(`/photos/${id}`, {
+      const response = await apiClient.get<BackendResponse<Photo>>(`/photos/${id}`, {
         cache: {
           ttl: 10 * 60 * 1000, // Cache photo details for 10 minutes (longer than list)
           interpretHeader: false,
         },
       });
-      return response.data;
+      // Extract the actual data from the backend response wrapper
+      return response.data.data;
     } catch (error) {
       console.error(`Failed to fetch photo ${id}:`, error);
       throw error;
@@ -224,7 +238,7 @@ export const photosApi = {
         formData.append('description', description);
       }
 
-      const response = await apiClient.post<UploadResponse>('/photos/upload', formData, {
+      const response = await apiClient.post<BackendResponse<UploadResponse>>('/photos/upload', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -239,7 +253,8 @@ export const photosApi = {
         },
       });
 
-      return response.data;
+      // Extract the actual data from the backend response wrapper
+      return response.data.data;
     } catch (error) {
       console.error('Failed to upload photo:', error);
       throw error;
@@ -259,7 +274,7 @@ export const photosApi = {
         formData.append('files', file);
       });
 
-      const response = await apiClient.post<UploadResponse[]>(
+      const response = await apiClient.post<BackendResponse<UploadResponse[]>>(
         '/photos/upload/batch',
         formData,
         {
@@ -270,7 +285,8 @@ export const photosApi = {
         }
       );
 
-      return response.data;
+      // Extract the actual data from the backend response wrapper
+      return response.data.data;
     } catch (error) {
       console.error('Failed to upload photos:', error);
       throw error;

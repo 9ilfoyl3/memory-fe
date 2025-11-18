@@ -81,9 +81,15 @@ export default function PhotoDetailPage() {
     fetchData();
   }, [photoId, photosFromStore, toast]);
 
-  // Handle close - return to home page
+  // Handle close - return to home page with View Transition
   const handleClose = () => {
-    router.push('/');
+    if ('startViewTransition' in document) {
+      (document as any).startViewTransition(() => {
+        router.push('/');
+      });
+    } else {
+      router.push('/');
+    }
   };
 
   // Handle navigation between photos

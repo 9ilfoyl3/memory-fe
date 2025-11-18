@@ -49,6 +49,7 @@ export const PhotoCard: React.FC<PhotoCardProps> = ({ photo, onClick, className,
   return (
     <motion.div
       ref={cardRef}
+      data-testid="photo-card"
       layoutId={`photo-${photo.id}`}
       onClick={handleClick}
       className={cn(
@@ -57,7 +58,10 @@ export const PhotoCard: React.FC<PhotoCardProps> = ({ photo, onClick, className,
         'hover:shadow-xl hover:scale-[1.02]',
         className
       )}
-      style={{ aspectRatio }}
+      style={{ 
+        aspectRatio,
+        viewTransitionName: `photo-${photo.id}`,
+      } as React.CSSProperties}
       transition={{ duration: 0.4, ease: 'easeInOut' }}
     >
       {/* Thumbnail Image */}
@@ -95,6 +99,7 @@ export const PhotoCard: React.FC<PhotoCardProps> = ({ photo, onClick, className,
       {/* Live Photo Indicator */}
       {photo.isLivePhoto && (
         <div
+          data-testid="live-photo-indicator"
           className={cn(
             'absolute top-2 right-2 z-10',
             'bg-black/60 backdrop-blur-sm rounded-full p-1.5',

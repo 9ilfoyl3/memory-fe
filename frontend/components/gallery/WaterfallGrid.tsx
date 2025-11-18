@@ -3,6 +3,7 @@
 import React from 'react';
 import { Photo } from '@/types/photo';
 import { PhotoCard } from './PhotoCard';
+import { GalleryInfo } from './GalleryInfo';
 import { PhotoCardSkeleton } from '@/components/shared/Skeleton';
 import { Spinner } from '@/components/shared/Spinner';
 import { useInfiniteScroll } from '@/lib/hooks/useInfiniteScroll';
@@ -37,6 +38,11 @@ interface WaterfallGridProps {
   loading: boolean;
   
   /**
+   * Callback when files are selected for upload
+   */
+  onFilesSelected?: (files: File[]) => void;
+  
+  /**
    * Optional className for the grid container
    */
   className?: string;
@@ -47,13 +53,14 @@ interface WaterfallGridProps {
  * 
  * Displays photos in a responsive masonry/waterfall layout using CSS Grid.
  * Features:
+ * - GalleryInfo card as the first grid item
  * - Responsive column count (1-2 on mobile, 2-3 on tablet, 3-4 on desktop)
  * - Infinite scroll with automatic loading
  * - Loading skeleton screens
  * - Empty state handling
  * - Maintains photo aspect ratios
  * 
- * Requirements: 1.1, 1.2, 1.3, 1.5
+ * Requirements: 1.1, 1.2, 1.3, 1.5, 2.1, 2.4
  */
 export const WaterfallGrid: React.FC<WaterfallGridProps> = ({
   photos,
@@ -61,6 +68,7 @@ export const WaterfallGrid: React.FC<WaterfallGridProps> = ({
   onLoadMore,
   hasMore,
   loading,
+  onFilesSelected,
   className,
 }) => {
   // Integrate infinite scroll hook
@@ -77,57 +85,79 @@ export const WaterfallGrid: React.FC<WaterfallGridProps> = ({
   };
 
   // Empty state - no photos and not loading
-  if (photos.length === 0 && !loading) {
+  if ((!photos || photos.length === 0) && !loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
-        <div className="rounded-full bg-muted p-6 mb-4">
-          <ImageOff className="w-12 h-12 text-muted-foreground" />
+      <div className={cn('w-full', className)}>
+        <div
+          data-testid="waterfall-grid"
+          className={cn(
+            'grid gap-4',
+            'grid-cols-1',
+            'sm:grid-cols-2',
+            'md:grid-cols-3',
+            'lg:grid-cols-3',
+            'xl:grid-cols-4',
+            'auto-rows-auto'
+          )}
+        >
+          {/* Show GalleryInfo even when empty */}
+          <GalleryInfo onFilesSelected={onFilesSelected} />
         </div>
-        <h3 className="text-xl font-semibold mb-2">No photos yet</h3>
-        <p className="text-muted-foreground max-w-md">
-          There are no photos in the gallery. Upload some photos to get started.
-        </p>
+        
+        <div className="flex flex-col items-center justify-center min-h-[40vh] text-center px-4 mt-8">
+          <div className="rounded-full bg-muted p-6 mb-4">
+            <ImageOff className="w-12 h-12 text-muted-foreground" />
+          </div>
+          <h3 className="text-xl font-semibold mb-2">还没有照片</h3>
+          <p className="text-muted-foreground max-w-md mb-4">
+            图库中还没有照片。点击上方的&ldquo;上传照片&rdquo;按钮开始添加您的精彩瞬间。
+          </p>
+          <p className="text-sm text-muted-foreground">
+            支持拖拽上传，最大 10MB
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
     <div className={cn('w-full', className)}>
-      {/* Waterfall Grid Layout */}
+      {/* True Waterfall/Masonry Layout using CSS columns */}
       <div
+        data-testid="waterfall-grid"
         className={cn(
-          // Base grid setup with auto-fill columns
-          'grid gap-4',
-          // Responsive column configuration using Tailwind breakpoints
-          // Mobile: 1 column (default)
-          'grid-cols-1',
-          // Small screens (640px+): 2 columns
-          'sm:grid-cols-2',
-          // Medium screens (768px+): 3 columns
-          'md:grid-cols-3',
-          // Large screens (1024px+): 3 columns
-          'lg:grid-cols-3',
-          // Extra large screens (1280px+): 4 columns
-          'xl:grid-cols-4',
-          // Auto rows with masonry-like behavior
-          'auto-rows-auto'
+          // CSS columns for true masonry layout
+          'columns-1',
+          'sm:columns-2',
+          'md:columns-3',
+          'lg:columns-3',
+          'xl:columns-4',
+          'gap-4'
         )}
       >
+        {/* GalleryInfo as the first element in waterfall */}
+        <div className="break-inside-avoid mb-4">
+          <GalleryInfo onFilesSelected={onFilesSelected} />
+        </div>
+
         {/* Render photo cards */}
-        {photos.map((photo, index) => (
-          <PhotoCard
-            key={photo.id}
-            photo={photo}
-            onClick={handlePhotoClick(photo)}
-            priority={index < 6} // Prioritize first 6 images (above the fold)
-          />
+        {Array.isArray(photos) && photos.map((photo, index) => (
+          <div key={photo.id} className="break-inside-avoid mb-4">
+            <PhotoCard
+              photo={photo}
+              onClick={handlePhotoClick(photo)}
+              priority={index < 6} // Prioritize first 6 images (above the fold)
+            />
+          </div>
         ))}
 
         {/* Loading skeleton screens */}
         {loading && (
           <>
             {Array.from({ length: 8 }).map((_, index) => (
-              <PhotoCardSkeleton key={`skeleton-${index}`} />
+              <div key={`skeleton-${index}`} className="break-inside-avoid mb-4">
+                <PhotoCardSkeleton data-testid="loading-skeleton" />
+              </div>
             ))}
           </>
         )}
@@ -135,7 +165,7 @@ export const WaterfallGrid: React.FC<WaterfallGridProps> = ({
 
       {/* Loading indicator at bottom */}
       {loading && photos.length > 0 && (
-        <Spinner size="md" text="Loading more photos..." centered />
+        <Spinner size="md" text="Loading more photos..." centered data-testid="spinner" />
       )}
 
       {/* End of content indicator */}

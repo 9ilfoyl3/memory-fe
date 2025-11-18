@@ -136,7 +136,9 @@ describe('ExifService', () => {
     });
 
     it('should handle errors gracefully', async () => {
-      (fs.readFile as jest.Mock).mockRejectedValue(new Error('File read error'));
+      (fs.readFile as jest.Mock).mockRejectedValue(
+        new Error('File read error'),
+      );
 
       const result = await service.isLivePhoto('/path/to/image.heic');
 

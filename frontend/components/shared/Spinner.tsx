@@ -24,6 +24,11 @@ interface SpinnerProps {
    * Whether to center the spinner
    */
   centered?: boolean;
+  
+  /**
+   * Optional data-testid for testing
+   */
+  'data-testid'?: string;
 }
 
 /**
@@ -39,6 +44,7 @@ export const Spinner: React.FC<SpinnerProps> = ({
   className,
   text,
   centered = false,
+  'data-testid': dataTestId,
 }) => {
   const sizeClasses = {
     sm: 'w-4 h-4',
@@ -73,14 +79,14 @@ export const Spinner: React.FC<SpinnerProps> = ({
 
   if (centered) {
     return (
-      <div className="flex justify-center items-center w-full py-8">
+      <div data-testid={dataTestId} className="flex justify-center items-center w-full py-8">
         {content}
       </div>
     );
   }
 
   return (
-    <div className="flex items-center">
+    <div data-testid={dataTestId} className="flex items-center">
       {content}
     </div>
   );

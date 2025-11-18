@@ -1,7 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { PhotosService } from './photos.service';
 import { Photo } from './entities/photo.entity';
 import { ExifService } from '../exif/exif.service';
@@ -13,9 +12,6 @@ jest.mock('sharp');
 
 describe('PhotosService', () => {
   let service: PhotosService;
-  let photoRepository: Repository<Photo>;
-  let exifService: ExifService;
-  let storageService: StorageService;
 
   const mockPhotoRepository = {
     findAndCount: jest.fn(),
@@ -59,9 +55,6 @@ describe('PhotosService', () => {
     }).compile();
 
     service = module.get<PhotosService>(PhotosService);
-    photoRepository = module.get<Repository<Photo>>(getRepositoryToken(Photo));
-    exifService = module.get<ExifService>(ExifService);
-    storageService = module.get<StorageService>(StorageService);
 
     jest.clearAllMocks();
   });
@@ -212,15 +205,6 @@ describe('PhotosService', () => {
     });
 
     it('should handle Live Photo creation', async () => {
-      const mockFile: Express.Multer.File = {
-        fieldname: 'file',
-        originalname: 'live.heic',
-        encoding: '7bit',
-        mimetype: 'image/heic',
-        buffer: Buffer.from('test'),
-        size: 2048,
-      } as Express.Multer.File;
-
       mockStorageService.saveOriginal.mockResolvedValue(
         'uploads/originals/456.heic',
       );
@@ -257,8 +241,6 @@ describe('PhotosService', () => {
 
       mockPhotoRepository.create.mockReturnValue(mockCreatedPhoto);
       mockPhotoRepository.save.mockResolvedValue(mockCreatedPhoto);
-
-      const result = await service.create(mockFile);
 
       expect(mockExifService.isLivePhoto).toHaveBeenCalled();
       expect(mockExifService.extractLiveVideo).toHaveBeenCalled();
