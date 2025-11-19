@@ -49,7 +49,7 @@ export const ImageLoadProgress: React.FC<ImageLoadProgressProps> = ({
           exit={{ opacity: 0, scale: 0.9 }}
           transition={{ duration: 0.2 }}
           className={cn(
-            'absolute bottom-4 right-4 z-10',
+            'absolute bottom-28 right-4 z-20',
             'bg-black/80 backdrop-blur-md',
             'text-white rounded-lg shadow-2xl',
             'px-4 py-3 min-w-[200px]',
