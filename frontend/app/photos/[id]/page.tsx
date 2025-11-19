@@ -85,11 +85,16 @@ export default function PhotoDetailPage() {
 
   // Handle close - return to home page with View Transition
   const handleClose = () => {
-    navigateWithTransition(() => {
-      flushSync(() => {
+    // Check if View Transitions API is supported
+    if ('startViewTransition' in document) {
+      // Use View Transitions API for smooth navigation
+      (document as any).startViewTransition(() => {
         router.push('/');
       });
-    });
+    } else {
+      // Fallback for browsers that don't support View Transitions
+      router.push('/');
+    }
   };
 
   // Handle navigation between photos

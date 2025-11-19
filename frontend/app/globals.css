@@ -8,9 +8,10 @@
 }
 
 /* Dynamic view-transition-name using CSS variables */
+/* Note: view-transition-name cannot use CSS variables in current browsers */
+/* We need to set it directly via inline styles */
 .photo-card,
 .photo-viewer {
-  view-transition-name: var(--view-transition-name);
   /* GPU acceleration for smooth transitions */
   will-change: transform;
   transform: translateZ(0);

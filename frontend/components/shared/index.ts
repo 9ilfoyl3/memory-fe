@@ -24,3 +24,5 @@ export {
 } from './UploadProgress';
 
 export { UploadProgressToast } from './UploadProgressToast';
+
+export { ImageLoadProgress } from './ImageLoadProgress';

@@ -60,7 +60,6 @@ export const PhotoCard: React.FC<PhotoCardProps> = ({ photo, onClick, className,
       )}
       style={{ 
         aspectRatio,
-        '--view-transition-name': `photo-${photo.id}`,
       } as React.CSSProperties}
       transition={{ duration: 0.4, ease: 'easeInOut' }}
     >

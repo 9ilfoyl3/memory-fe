@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { generateBlurDataURL } from '@/lib/utils/image';
 import { useToast } from '@/hooks/use-toast';
+import { useImageLoadProgress } from '@/lib/hooks/useImageLoadProgress';
+import { ImageLoadProgress } from '@/components/shared/ImageLoadProgress';
 
 interface PhotoViewerProps {
   photo: Photo;
@@ -28,11 +30,32 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
 }) => {
   const { toast } = useToast();
   const [imageError, setImageError] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
+
+  // Determine which image URL to use (prefer largeUrl, fallback to mediumUrl or originalUrl)
+  const imageUrl = photo.largeUrl || photo.mediumUrl || photo.originalUrl;
+
+  // Track image loading progress
+  const { percentage, loaded, total, isLoading } = useImageLoadProgress(
+    imageUrl,
+    !imageLoaded && !imageError
+  );
+
+  // Reset loaded state when photo changes
+  useEffect(() => {
+    setImageLoaded(false);
+  }, [photo.id]);
+
+  // Handle image loading success
+  const handleImageLoad = () => {
+    setImageLoaded(true);
+  };
 
   // Handle image loading error
   const handleImageError = () => {
     console.error(`Failed to load image: ${imageUrl}`);
     setImageError(true);
+    setImageLoaded(true); // Stop showing progress
     toast({
       title: '图片加载失败',
       description: '无法加载高清图片，请稍后重试',
@@ -67,9 +90,6 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [handleKeyDown]);
-
-  // Determine which image URL to use (prefer largeUrl, fallback to mediumUrl or originalUrl)
-  const imageUrl = photo.largeUrl || photo.mediumUrl || photo.originalUrl;
 
   return (
     <motion.div
@@ -121,12 +141,7 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
 
       {/* Main Content Area */}
       <div className="w-full h-full flex items-center justify-center p-4">
-        <div
-          className="photo-viewer relative w-full h-full flex items-center justify-center"
-          style={{
-            '--view-transition-name': `photo-${photo.id}`,
-          } as React.CSSProperties}
-        >
+        <div className="photo-viewer relative w-full h-full flex items-center justify-center">
           {/* Conditionally render Live Photo Player or Static Image */}
           {photo.isLivePhoto && photo.liveVideoUrl ? (
             <LivePhotoPlayer photo={photo} className="max-w-full max-h-full" />
@@ -141,9 +156,18 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
               quality={95}
               placeholder="blur"
               blurDataURL={generateBlurDataURL(photo.width, photo.height)}
+              onLoad={handleImageLoad}
               onError={handleImageError}
             />
           )}
+
+          {/* Image Load Progress Indicator */}
+          <ImageLoadProgress
+            percentage={percentage}
+            loaded={loaded}
+            total={total}
+            isLoading={isLoading && !imageLoaded}
+          />
         </div>
       </div>
 

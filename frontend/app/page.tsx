@@ -169,14 +169,16 @@ export default function Home() {
       height: rect.height,
     });
     
-    // Navigate with View Transition using utility function
-    navigateWithTransition(() => {
-      // Use flushSync to ensure synchronous DOM updates
-      // This allows the browser to capture the correct before/after snapshots
-      flushSync(() => {
+    // Check if View Transitions API is supported
+    if ('startViewTransition' in document) {
+      // Use View Transitions API for smooth navigation
+      (document as any).startViewTransition(() => {
         router.push(`/photos/${photo.id}`);
       });
-    });
+    } else {
+      // Fallback for browsers that don't support View Transitions
+      router.push(`/photos/${photo.id}`);
+    }
   }, [router, setTransitionSource]);
 
   /**
