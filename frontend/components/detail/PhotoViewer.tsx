@@ -121,11 +121,11 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
 
       {/* Main Content Area */}
       <div className="w-full h-full flex items-center justify-center p-4">
-        <motion.div
-          layoutId={`photo-${photo.id}`}
-          className="relative w-full h-full flex items-center justify-center"
-          style={{ viewTransitionName: `photo-${photo.id}` } as React.CSSProperties}
-          transition={{ duration: 0.4, ease: 'easeInOut' }}
+        <div
+          className="photo-viewer relative w-full h-full flex items-center justify-center"
+          style={{
+            '--view-transition-name': `photo-${photo.id}`,
+          } as React.CSSProperties}
         >
           {/* Conditionally render Live Photo Player or Static Image */}
           {photo.isLivePhoto && photo.liveVideoUrl ? (
@@ -144,7 +144,7 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
               onError={handleImageError}
             />
           )}
-        </motion.div>
+        </div>
       </div>
 
       {/* Photo Title Overlay - positioned above thumbnail strip */}

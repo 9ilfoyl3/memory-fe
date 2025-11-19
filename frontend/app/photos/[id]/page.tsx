@@ -8,6 +8,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { flushSync } from 'react-dom';
 import { motion } from 'framer-motion';
 import { Photo } from '@/types/photo';
 import { photosApi } from '@/lib/api/photos';
@@ -19,6 +20,7 @@ import { FullPageSpinner } from '@/components/shared/Spinner';
 import { useAdjacentPhotoPreload } from '@/lib/hooks/useAdjacentPhotoPreload';
 import { useToast } from '@/hooks/use-toast';
 import { getErrorMessage } from '@/lib/utils/error-handler';
+import { navigateWithTransition } from '@/lib/utils/view-transitions';
 
 export default function PhotoDetailPage() {
   const params = useParams();
@@ -83,13 +85,11 @@ export default function PhotoDetailPage() {
 
   // Handle close - return to home page with View Transition
   const handleClose = () => {
-    if ('startViewTransition' in document) {
-      (document as any).startViewTransition(() => {
+    navigateWithTransition(() => {
+      flushSync(() => {
         router.push('/');
       });
-    } else {
-      router.push('/');
-    }
+    });
   };
 
   // Handle navigation between photos

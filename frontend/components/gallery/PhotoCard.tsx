@@ -50,9 +50,9 @@ export const PhotoCard: React.FC<PhotoCardProps> = ({ photo, onClick, className,
     <motion.div
       ref={cardRef}
       data-testid="photo-card"
-      layoutId={`photo-${photo.id}`}
       onClick={handleClick}
       className={cn(
+        'photo-card',
         'group relative overflow-hidden rounded-lg cursor-pointer',
         'bg-muted transition-all duration-300',
         'hover:shadow-xl hover:scale-[1.02]',
@@ -60,7 +60,7 @@ export const PhotoCard: React.FC<PhotoCardProps> = ({ photo, onClick, className,
       )}
       style={{ 
         aspectRatio,
-        viewTransitionName: `photo-${photo.id}`,
+        '--view-transition-name': `photo-${photo.id}`,
       } as React.CSSProperties}
       transition={{ duration: 0.4, ease: 'easeInOut' }}
     >

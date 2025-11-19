@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { usePhotoStore } from '@/lib/store/photoStore';
@@ -11,6 +12,7 @@ import { UploadProgressToast } from '@/components/shared/UploadProgressToast';
 import { Photo } from '@/types/photo';
 import { useToast } from '@/hooks/use-toast';
 import { getErrorMessage } from '@/lib/utils/error-handler';
+import { navigateWithTransition } from '@/lib/utils/view-transitions';
 
 /**
  * Home Page - Waterfall Gallery View
@@ -167,14 +169,14 @@ export default function Home() {
       height: rect.height,
     });
     
-    // Navigate with View Transition if supported
-    if ('startViewTransition' in document) {
-      (document as any).startViewTransition(() => {
+    // Navigate with View Transition using utility function
+    navigateWithTransition(() => {
+      // Use flushSync to ensure synchronous DOM updates
+      // This allows the browser to capture the correct before/after snapshots
+      flushSync(() => {
         router.push(`/photos/${photo.id}`);
       });
-    } else {
-      router.push(`/photos/${photo.id}`);
-    }
+    });
   }, [router, setTransitionSource]);
 
   /**

@@ -7,21 +7,27 @@
   navigation: auto;
 }
 
-/* Customize the transition for photo cards */
-::view-transition-old(photo-card),
-::view-transition-new(photo-card) {
-  animation-duration: 0.4s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+/* Dynamic view-transition-name using CSS variables */
+.photo-card,
+.photo-viewer {
+  view-transition-name: var(--view-transition-name);
+  /* GPU acceleration for smooth transitions */
+  will-change: transform;
+  transform: translateZ(0);
 }
 
-/* Customize the transition for photo viewer */
-::view-transition-old(photo-viewer),
-::view-transition-new(photo-viewer) {
+/* Configure animation parameters for all photo transitions */
+::view-transition-old(*),
+::view-transition-new(*) {
   animation-duration: 0.4s;
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  mix-blend-mode: normal;
+  /* Maintain image aspect ratio during transition */
+  overflow: clip;
+  object-fit: cover;
 }
 
-/* Smooth scale transition */
+/* Root element fade transitions */
 ::view-transition-old(root) {
   animation: 0.4s cubic-bezier(0.4, 0, 0.2, 1) both fade-out;
 }
