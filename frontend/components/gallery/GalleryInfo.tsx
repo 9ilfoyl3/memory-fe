@@ -3,7 +3,8 @@
 import React, { useRef, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { Camera, Upload } from 'lucide-react';
+import { Camera, Upload, Moon, Sun } from 'lucide-react';
+import { useTheme } from '@/lib/hooks/useTheme';
 
 interface GalleryInfoProps {
   className?: string;
@@ -26,6 +27,7 @@ interface GalleryInfoProps {
 export const GalleryInfo: React.FC<GalleryInfoProps> = ({ className, onFilesSelected }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   /**
    * Handle upload button click - trigger file input
@@ -115,7 +117,29 @@ export const GalleryInfo: React.FC<GalleryInfoProps> = ({ className, onFilesSele
         className
       )}
     >
-      <CardHeader className="flex-1 flex flex-col justify-between p-4 sm:p-6">
+      <CardHeader className="flex-1 flex flex-col justify-between p-4 sm:p-6 relative">
+        {/* Theme Toggle Button - Top Right */}
+        <button
+          onClick={(e) => toggleTheme(e)}
+          className={cn(
+            'absolute top-4 right-4',
+            'inline-flex items-center justify-center',
+            'w-9 h-9 rounded-md',
+            'bg-secondary hover:bg-secondary/80',
+            'text-secondary-foreground',
+            'transition-colors duration-200',
+            'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2'
+          )}
+          aria-label={theme === 'light' ? '切换到深色模式' : '切换到浅色模式'}
+          data-testid="theme-toggle-button"
+        >
+          {theme === 'light' ? (
+            <Moon className="w-4 h-4" />
+          ) : (
+            <Sun className="w-4 h-4" />
+          )}
+        </button>
+
         {/* Gallery Icon and Title */}
         <div className="space-y-3">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10">

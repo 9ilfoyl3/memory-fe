@@ -27,13 +27,11 @@
   object-fit: cover;
 }
 
-/* Root element fade transitions */
-::view-transition-old(root) {
-  animation: 0.4s cubic-bezier(0.4, 0, 0.2, 1) both fade-out;
-}
-
+/* Root element transitions - use custom circular animations */
+/* Animation and z-index are controlled dynamically by JavaScript */
+::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: 0.4s cubic-bezier(0.4, 0, 0.2, 1) both fade-in;
+  animation: none;
 }
 
 @keyframes fade-out {

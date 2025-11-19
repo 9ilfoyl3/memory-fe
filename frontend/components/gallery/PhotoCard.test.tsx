@@ -39,8 +39,6 @@ const mockPhoto: Photo = {
   width: 1920,
   height: 1080,
   isLivePhoto: false,
-  fileSize: 1024000,
-  mimeType: 'image/jpeg',
   createdAt: '2025-01-01T00:00:00Z',
   dateTaken: '2025-01-01T12:00:00Z',
 };
