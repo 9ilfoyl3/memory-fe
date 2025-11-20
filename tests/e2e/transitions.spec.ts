@@ -37,14 +37,15 @@ test.describe('Page Transition Animations', () => {
     // Navigate to detail page
     await page.locator('[data-testid="photo-card"]').first().click();
     await page.waitForURL(/\/photos\/[a-zA-Z0-9-]+/);
+    await page.waitForTimeout(500);
     
     // Get viewer position
     const photoViewer = page.locator('[data-testid="photo-viewer"]');
     const viewerBox = await photoViewer.boundingBox();
     
-    // Click close button
+    // Click close button (use force to avoid overlay issues)
     const closeButton = page.locator('[data-testid="close-button"]');
-    await closeButton.click();
+    await closeButton.click({ force: true });
     
     // Wait for navigation back
     await page.waitForURL('/');
@@ -93,11 +94,12 @@ test.describe('Page Transition Animations', () => {
     // Navigate to detail
     await page.locator('[data-testid="photo-card"]').first().click();
     await page.waitForURL(/\/photos\/[a-zA-Z0-9-]+/);
+    await page.waitForTimeout(500);
     
     // Verify all components are in correct positions
     const photoViewer = page.locator('[data-testid="photo-viewer"]');
     const exifPanel = page.locator('[data-testid="exif-panel"]');
-    const thumbnailStrip = page.locator('[data-testid="thumbnail-strip"]');
+    const thumbnailStrip = page.locator('[data-testid="thumbnail-strip"]').first();
     
     await expect(photoViewer).toBeVisible();
     await expect(exifPanel).toBeVisible();

@@ -10,8 +10,8 @@ test.describe('Gallery Page - Waterfall Layout', () => {
     const galleryInfo = page.locator('[data-testid="gallery-info"]');
     await expect(galleryInfo).toBeVisible();
     
-    // Verify it contains title and description
-    await expect(galleryInfo).toContainText('Memory');
+    // Verify it contains title and description (React app uses Chinese text)
+    await expect(galleryInfo).toContainText('照片图库');
   });
 
   test('should display photos in waterfall grid layout', async ({ page }) => {
